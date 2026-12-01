@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#151418">
   <title>Скачать YummyAnime Desktop для Windows</title>
   <link rel="icon" href="icon.png">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
   <script src="download.js" defer></script>
 </head>
@@ -17,7 +18,16 @@
         <img src="icon.png" alt="" width="31" height="31">
         <span>YummyAnime <b>Desktop</b></span>
       </a>
-      <a class="source" href="https://github.com/Forecastych/YummyDesktop">Исходный код</a>
+      <div class="top-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" hidden>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4.5l3 3 3-3M9 19.5l3-3 3 3M4 10.85l4.09-1.1L7 5.65M17 18.35l-1.09-4.1 4.09-1.1M7 18.35l1.09-4.1L4 13.15M20 10.85l-4.09-1.1L17 5.65"/>
+          </svg>
+          <span>зимнее оформление</span>
+        </button>
+        <a class="source" href="https://github.com/Forecastych/YummyDesktop">Исходный код</a>
+      </div>
     </header>
 
     <main>
@@ -33,6 +43,7 @@
 
         <div class="art" aria-hidden="true">
           <img src="logo.png" width="256" height="256" alt="">
+          <span class="winter-skyline"></span>
         </div>
       </section>
 

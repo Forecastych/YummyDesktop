@@ -5,7 +5,27 @@
   --muted: #beb5bd;
   --border: #3a3038;
   --accent: #ff777e;
+  --accent-hover: #ffa1a6;
+  --accent-text: #1b1013;
+  --focus: #ffc2c6;
+  --glow: #392630;
+  --underline: #8c7785;
+  --key-border: #695665;
   font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+:root[data-theme="winter"] {
+  --bg: #0e1929;
+  --fg: #eff7ff;
+  --muted: #becbe0;
+  --border: #2a405a;
+  --accent: #b6dcff;
+  --accent-hover: #d3ebff;
+  --accent-text: #0e2238;
+  --focus: #cbe9ff;
+  --glow: #233d60;
+  --underline: #6886aa;
+  --key-border: #577394;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -13,13 +33,13 @@
 body {
   margin: 0;
   color: var(--fg);
-  background: radial-gradient(ellipse at 82% 18%, #392630 0%, transparent 41%), var(--bg);
+  background: radial-gradient(ellipse at 82% 18%, var(--glow) 0%, transparent 41%), var(--bg);
 }
 
 a { color: inherit; }
 
-a:focus-visible {
-  outline: 2px solid #ffc2c6;
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--focus);
   outline-offset: 5px;
   border-radius: 4px;
 }
@@ -51,9 +71,41 @@ a:focus-visible {
 
 .brand b { color: var(--accent); }
 
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 6px 11px;
+  gap: 7px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: .9rem;
+  cursor: pointer;
+}
+
+.theme-toggle[hidden], .winter-skyline { display: none; }
+.theme-toggle svg { color: #b6dcff; flex: none; }
+.theme-toggle:hover { color: var(--fg); border-color: var(--underline); }
+
+.theme-toggle[aria-pressed="true"] {
+  border-color: #6687aa;
+  background: #28415f;
+  color: var(--fg);
+}
+
 .source, footer a {
   color: var(--muted);
-  text-decoration-color: #8c7785;
+  text-decoration-color: var(--underline);
   text-underline-offset: 4px;
 }
 
@@ -91,12 +143,12 @@ h1 {
   align-items: center;
   border-radius: 10px;
   background: var(--accent);
-  color: #1b1013;
+  color: var(--accent-text);
   font-weight: 750;
   text-decoration: none;
 }
 
-.download:hover { background: #ffa1a6; }
+.download:hover { background: var(--accent-hover); }
 
 .meta {
   margin: 13px 0 0;
@@ -146,6 +198,35 @@ h1 {
   filter: drop-shadow(0 13px 32px #1a080b99);
 }
 
+[data-theme="winter"] .art {
+  border-color: #496685;
+  background:
+    radial-gradient(circle at 20px 29px, #d2e7ffd9 0 1px, transparent 2px) 0 0 / 67px 79px,
+    radial-gradient(circle at 48px 23px, #c0dcff73 0 1px, transparent 1.8px) 0 0 / 101px 57px,
+    radial-gradient(circle at 13px 42px, #eeefff50 0 1.5px, transparent 2.2px) 0 0 / 129px 83px,
+    radial-gradient(ellipse at 50% 49%, #42658c 0, #263d5b 47%, #141f35 84%);
+  box-shadow: 0 24px 70px #080f2077;
+}
+
+[data-theme="winter"] .art::before,
+[data-theme="winter"] .art::after {
+  border-color: #a4d5ff3d;
+  box-shadow: 0 0 26px #8fc6ff20;
+}
+
+[data-theme="winter"] .art::after { border-color: #a4d5ff22; }
+
+[data-theme="winter"] .art img { filter: drop-shadow(0 13px 24px #070f2499); }
+
+[data-theme="winter"] .winter-skyline {
+  display: block;
+  position: absolute;
+  inset: auto 0 0;
+  aspect-ratio: 426 / 58;
+  background: url("winter-skyline.webp") center bottom / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent, black 32%);
+}
+
 .features {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -167,7 +248,7 @@ h1 {
 }
 
 kbd {
-  border: 1px solid #695665;
+  border: 1px solid var(--key-border);
   border-radius: 4px;
   padding: 0 4px;
   color: var(--fg);
@@ -193,6 +274,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 12px 24px; }
 }
 
 @media (max-width: 590px) {
+  .top-actions { width: 100%; justify-content: space-between; gap: 8px 12px; }
+  .theme-toggle { min-height: 44px; }
   h1 { font-size: clamp(2.4rem, 12vw, 3.65rem); }
   .features { grid-template-columns: 1fr; }
   .download { justify-content: center; width: 100%; }
