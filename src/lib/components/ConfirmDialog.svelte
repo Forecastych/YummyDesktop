@@ -17,6 +17,7 @@
   {@const q = asking.q}
   <dialog
     bind:this={dialog}
+    class:danger={q.danger}
     aria-labelledby="confirm-title"
     oncancel={(e) => {
       e.preventDefault()
@@ -28,7 +29,7 @@
     {#if q.text}<p>{q.text}</p>{/if}
     <div class="acts">
       <button class="btn" onclick={() => answer(false)}>Отмена</button>
-      <button bind:this={okBtn} class="btn" class:accent={q.danger} class:primary={!q.danger} onclick={() => answer(true)}>
+      <button bind:this={okBtn} class="btn" class:danger={q.danger} class:primary={!q.danger} onclick={() => answer(true)}>
         {q.ok ?? 'Да'}
       </button>
     </div>
@@ -49,6 +50,14 @@
   }
   dialog::backdrop {
     background: rgba(0, 0, 0, 0.6);
+  }
+  dialog.danger {
+    border-top-color: var(--danger);
+  }
+  .btn.danger {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
   }
   h2 {
     margin: 0;

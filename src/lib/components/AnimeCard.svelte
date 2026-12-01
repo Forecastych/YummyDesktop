@@ -120,7 +120,7 @@
   .badge {
     left: 6px;
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
   }
   .rating {
     right: 6px;
@@ -150,6 +150,7 @@
   }
   .remove:hover {
     background: var(--accent);
+    color: var(--on-accent);
   }
   .progress {
     position: absolute;

@@ -503,8 +503,8 @@
     background: rgba(255, 255, 255, 0.25);
   }
   .played {
-    background: linear-gradient(90deg, #ff8a8a, var(--accent));
-    box-shadow: 0 0 10px rgba(255, 102, 102, 0.6);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 77%, #fff), var(--accent));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent);
   }
   /* Опенинг и эндинг — светлые отрезки на полосе. */
   .seg {
@@ -523,7 +523,7 @@
     border-radius: 50%;
     background: #fff;
     box-shadow:
-      0 0 0 3px rgba(255, 102, 102, 0.45),
+      0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent),
       0 2px 6px rgba(0, 0, 0, 0.5);
     transform: scale(0);
     transition: transform 0.12s;
@@ -626,6 +626,7 @@
     padding: 0 4px;
     border-radius: 6px;
     background: var(--accent);
+    color: var(--on-accent);
     font-size: 9px;
     font-weight: 700;
     line-height: 14px;
@@ -732,6 +733,7 @@
   }
   .rate.on {
     background: var(--accent);
+    color: var(--on-accent);
     font-weight: 600;
   }
   .rate:disabled {

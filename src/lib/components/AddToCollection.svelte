@@ -54,7 +54,7 @@
 <svelte:document onclick={onDoc} />
 
 <div class="wrap" bind:this={root}>
-  <button class="btn wide" class:accent={open} onclick={toggleOpen}><FolderPlus size={15} /> В коллекцию</button>
+  <button class="btn" aria-expanded={open} title="Добавить в коллекцию" onclick={toggleOpen}><FolderPlus size={14} /> Коллекция</button>
   {#if open}
     <div class="pop">
       {#if myCollections.loading && !myCollections.list.length}
@@ -95,8 +95,9 @@
   .pop {
     position: absolute;
     top: calc(100% + 4px);
-    left: 0;
-    right: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 220px;
     z-index: 20;
     max-height: 320px;
     overflow-y: auto;

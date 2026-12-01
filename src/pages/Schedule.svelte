@@ -38,15 +38,15 @@
 
 <div class="container page">
   <section class="block">
-    <h1 class="block-title">Расписание выхода серий</h1>
+    <h1 class="block-title winter-title winter-bell">Расписание выхода серий</h1>
     <div class="bar">
       <label class="check"><input type="checkbox" bind:checked={onlyMine} /> Только мои подписки</label>
       <span class="muted">Время — по часам вашего компьютера</span>
     </div>
     {#if sched.data}
       <div class="days">
-        {#each days as d (d.from)}
-          <div class="day">
+        {#each days as d, i (d.from)}
+          <div class="day" class:today={i === 0}>
             <h3>
               {d.title}
               <small>{d.date.toLocaleDateString('ru', { day: 'numeric', month: 'long' })}</small>
@@ -117,6 +117,10 @@
     color: var(--muted);
     text-transform: none;
     font-weight: 400;
+  }
+  :global(html[data-theme='winter']) .day.today h3 {
+    background: var(--winter-selection);
+    box-shadow: inset 0 -1px var(--winter-selection-border);
   }
   .item {
     display: flex;

@@ -28,6 +28,7 @@ export interface Settings {
   preferredPlayer: string
   /** Экономия трафика: постеры меньшего размера, без фоновых баннеров. */
   dataSaver: boolean
+  winterTheme: boolean
   reduceMotion: boolean
   /** Прозрачность «жидкого стекла» (кнопки плеера, всплывашки), %: 100 — почти прозрачное. */
   glassClarity: number
@@ -54,6 +55,7 @@ const defaults: Settings = {
   preferredDubbing: '',
   preferredPlayer: '',
   dataSaver: false,
+  winterTheme: false,
   reduceMotion: false,
   glassClarity: 65,
   uiScale: 1.2,
@@ -68,6 +70,11 @@ $effect.root(() => {
   $effect(() => {
     save('settings', $state.snapshot(settings))
     document.documentElement.classList.toggle('reduce-motion', settings.reduceMotion)
+  })
+  $effect(() => {
+    const root = document.documentElement
+    if (settings.winterTheme) root.dataset.theme = 'winter'
+    else delete root.dataset.theme
   })
   $effect(() => {
     traySetNotify(settings.notifyEpisodes)

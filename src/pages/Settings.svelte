@@ -88,7 +88,7 @@
     LISTS.map((l) => ({ title: l.title, n: p.items.filter((x) => x.list === l.id).length })).filter((x) => x.n)
 </script>
 
-{#snippet toggle(key: 'autoSkipOpening' | 'autoSkipEnding' | 'autoNext' | 'resume' | 'notifyEpisodes' | 'notifyMessages' | 'closeToTray' | 'dataSaver' | 'reduceMotion' | 'discordRpc', title: string, hint = '')}
+{#snippet toggle(key: 'autoSkipOpening' | 'autoSkipEnding' | 'autoNext' | 'resume' | 'notifyEpisodes' | 'notifyMessages' | 'closeToTray' | 'dataSaver' | 'winterTheme' | 'reduceMotion' | 'discordRpc', title: string, hint = '')}
   <label class="row">
     <span class="text">
       <span>{title}</span>
@@ -177,6 +177,7 @@
     {/if}
 
     <h2>Интерфейс и трафик</h2>
+    {@render toggle('winterTheme', 'Новогоднее оформление', 'Тема «Снежный город» и колесо пожеланий на главной.')}
     <label class="row">
       <span class="text">
         <span>Язык описаний и названий</span>

@@ -95,7 +95,7 @@
     max-width: 300px;
     padding: 5px;
     border-radius: 12px;
-    background: rgba(44, 44, 44, 0.82);
+    background: color-mix(in srgb, var(--panel-2) 82%, transparent);
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.08),
@@ -149,7 +149,7 @@
     opacity: 0.45;
   }
   .danger {
-    color: var(--accent);
+    color: var(--danger);
   }
   .ico {
     display: grid;

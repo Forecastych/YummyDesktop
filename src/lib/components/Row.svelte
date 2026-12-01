@@ -81,6 +81,7 @@
   }
   .arrow:hover {
     background: var(--accent);
+    color: var(--on-accent);
   }
   .left {
     left: 4px;

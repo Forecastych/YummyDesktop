@@ -82,6 +82,7 @@
   }
   .main:hover .play {
     background: var(--accent);
+    color: var(--on-accent);
     opacity: 1;
   }
   .cat,
@@ -98,7 +99,7 @@
   .cat {
     left: 6px;
     background: var(--overlay);
-    color: #fff;
+    color: var(--on-accent);
   }
   .spoiler {
     right: 6px;

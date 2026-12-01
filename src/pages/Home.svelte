@@ -18,12 +18,14 @@
   import Loader from '../lib/components/Loader.svelte'
   import Row from '../lib/components/Row.svelte'
   import VideoCard from '../lib/components/VideoCard.svelte'
+  import WinterWish from '../lib/components/WinterWish.svelte'
   import { date, hm, plural } from '../lib/format'
   import { prefetchAnime } from '../lib/prefetch'
   import { query } from '../lib/query.svelte'
   import { auth } from '../lib/stores/auth.svelte'
   import { follows } from '../lib/stores/follows.svelte'
   import { feedWatches, recent, removeFromHistory, syncHistory, watchLine } from '../lib/stores/history.svelte'
+  import { settings } from '../lib/stores/settings.svelte'
   import { picks } from '../lib/stores/smart.svelte'
   import { TROLL_IDS } from '../lib/troll'
   import { glideBy, wheelScroll } from '../lib/wheel'
@@ -34,11 +36,46 @@
   /** Лента расписания: пара прошедших дней (что вышло) и неделя вперёд. Старше — не показываем. */
   const DAYS_BACK = 2
   const DAYS_AHEAD = 7
+  const WINTER = 1
+  const fullYear = (y: number) => (y < 100 ? 2000 + y : y)
+
+  // Часы для «выйдет через…» и смены сезона: раз в минуту хватает.
+  let now = $state(Date.now() / 1000)
+  $effect(() => {
+    const id = setInterval(() => (now = Date.now() / 1000), 60_000)
+    return () => clearInterval(id)
+  })
+  const winterYear = $derived.by(() => {
+    const calendarDate = new Date(now * 1000)
+    const month = calendarDate.getMonth()
+    if (month === 11) return calendarDate.getFullYear() + 1
+    return month < 2 ? calendarDate.getFullYear() : null
+  })
 
   const feed = query<Feed>(
     (signal) => Api.feed(untrack(feedWatches), { signal }),
     () => peek<Feed>('/feed', { query: { watches: untrack(feedWatches) }, persist: 'feed' }),
   )
+
+  const siteCarousel = $derived(feed.data?.top_carousel)
+  // В декабре главная API ещё может отдавать осень. Загружаем зимние тайтлы вместе с заголовком.
+  const fetchWinter = $derived(settings.winterTheme && winterYear !== null && (siteCarousel
+    ? siteCarousel.season !== WINTER || fullYear(siteCarousel.year) !== winterYear
+    : !!feed.error))
+  const winter = query<AnimeShort[]>(async (signal) => {
+    if (!fetchWinter || winterYear === null) return []
+    const items = await Api.list({
+      season: [WINTER], from_year: winterYear, to_year: winterYear, sort: 'views', sort_forward: false, limit: 12,
+    }, { signal })
+    return items.filter((item) => item.season === WINTER && item.year === winterYear)
+  })
+  const carousel = $derived(fetchWinter && winterYear !== null && winter.data?.length
+    ? { season: WINTER, year: winterYear, items: winter.data }
+    : siteCarousel)
+  const carouselYear = $derived(carousel && fullYear(carousel.year))
+  const seasonYears = $derived(settings.winterTheme && winterYear !== null && carousel?.season === WINTER && carouselYear === winterYear
+    ? `${winterYear - 1}–${winterYear}`
+    : carouselYear)
 
   /** Блок из ленты, а если его там нет или лента упала — своим запросом. Пока лента грузится, ждём её. */
   function fromFeed<T>(pick: (f: Feed) => T[] | undefined, load: (signal: AbortSignal) => Promise<T[]>) {
@@ -71,13 +108,6 @@
     (signal) => Api.schedule({ signal }),
     () => peek<AnimeShort[]>('/anime/schedule', { persist: 'schedule' }),
   )
-
-  // Часы для «выйдет через…» и отметок «вышла»: раз в минуту хватает.
-  let now = $state(Date.now() / 1000)
-  $effect(() => {
-    const id = setInterval(() => (now = Date.now() / 1000), 60_000)
-    return () => clearInterval(id)
-  })
 
   interface Slot {
     a: AnimeShort
@@ -143,7 +173,6 @@
   const dayMonth = (t: number) => new Date(t * 1000).toLocaleDateString('ru', { day: 'numeric', month: 'long' })
 
   /** Лента отдаёт год карусели двумя цифрами («26»). */
-  const fullYear = (y: number) => (y < 100 ? 2000 + y : y)
 
   function ep(a: AnimeShort) {
     return a.episodes ? `${a.episodes.aired} из ${a.episodes.count || '?'}` : ''
@@ -165,7 +194,7 @@
 
 {#snippet collBlock()}
   <section class="block">
-    <h2 class="block-title">Коллекции <a class="more" href="#/collections">все</a></h2>
+    <h2 class="block-title winter-title winter-gift">Коллекции <a class="more" href="#/collections">все</a></h2>
     {#if colls.data?.length}
       <Row itemWidth={220}>
         {#each colls.data as c (c.id)}<CollectionCard {c} />{/each}
@@ -176,17 +205,20 @@
   </section>
 {/snippet}
 
+<div class="home">
 <div class="container page">
+  {#if settings.winterTheme}
+    <WinterWish />
+  {/if}
   <!-- Порядок блоков — как на главной сайта: сезон, история, дальше лента. -->
-  {#if feed.data}
-    {@const f = feed.data}
-    <section class="block">
+  {#if carousel}
+    <section class="block season">
       <h2 class="block-title">
-        Аниме {SEASONS[f.top_carousel.season] ?? ''} {fullYear(f.top_carousel.year)}
+        <span>Аниме {SEASONS[carousel.season] ?? ''} {seasonYears}</span>
         <a class="more" href="#/catalog?status=ongoing">все онгоинги</a>
       </h2>
       <Row>
-        {#each f.top_carousel.items as a, i (a.anime_id)}
+        {#each carousel.items as a, i (a.anime_id)}
           <AnimeCard anime={a} sub={ep(a)} eager={i < 8} />
         {/each}
       </Row>
@@ -232,8 +264,9 @@
     {@const f = feed.data}
     <div class="cols">
       <section class="block side">
-        <h2 class="block-title">
-          <CalendarDays size={17} class="ico" /> Расписание онгоингов
+        <h2 class="block-title winter-title winter-bell">
+          {#if !settings.winterTheme}<CalendarDays size={17} class="ico" />{/if}
+          Расписание онгоингов
           <a class="more" href="#/schedule" title="Всё расписание" aria-label="Всё расписание">
             <CalendarRange size={18} />
           </a>
@@ -355,7 +388,7 @@
 
     {#if f.posts.items.length}
       <section class="block">
-        <h2 class="block-title">Новости <a class="more" href="#/posts">все</a></h2>
+        <h2 class="block-title winter-title winter-snowflake">Новости <a class="more" href="#/posts">все</a></h2>
         <Row itemWidth={260}>
           {#each f.posts.items as p (p.id)}
             <a class="ncard" href="#/posts/{p.id}">
@@ -406,6 +439,7 @@
     {/if}
   {/if}
 </div>
+</div>
 
 <style>
   .page {
@@ -414,6 +448,78 @@
     gap: 16px;
     padding-top: 16px;
     padding-bottom: 32px;
+  }
+  :global(html[data-theme='winter']) .home {
+    container: home-width / inline-size;
+  }
+  :global(html[data-theme='winter']) .season .block-title {
+    padding-inline: 118px;
+  }
+  @container home-width (max-width: 560px) {
+    :global(html[data-theme='winter']) .season .block-title {
+      flex-direction: column;
+      gap: 3px;
+      padding-inline: 14px;
+    }
+    :global(html[data-theme='winter']) .season .more {
+      position: static;
+    }
+  }
+  @container home-width (min-width: 1120px) {
+    :global(html[data-theme='winter']) .season .block-title {
+      isolation: isolate;
+    }
+    :global(html[data-theme='winter']) .season .block-title::before {
+      position: absolute;
+      inset-inline-end: 118px;
+      inset-block-end: 0;
+      width: min(27%, 334px);
+      aspect-ratio: 426 / 51;
+      content: '';
+      background: url('/winter/skyline.webp') no-repeat center / contain;
+      mix-blend-mode: lighten;
+      mask-image: linear-gradient(to right, transparent, #000 19% 81%, transparent),
+        linear-gradient(to bottom, transparent 12%, #000 50%);
+      mask-composite: intersect;
+      pointer-events: none;
+    }
+  }
+  @container home-width (min-width: 1500px) {
+    :global(html[data-theme='winter']) .page {
+      --max: clamp(1400px, calc(100cqw - 320px), 1960px);
+      position: relative;
+      isolation: isolate;
+    }
+    :global(html[data-theme='winter']) .page::before,
+    :global(html[data-theme='winter']) .page::after {
+      position: absolute;
+      z-index: -1;
+      inset-block-start: var(--scene-top);
+      width: min(164px, calc((100cqw - var(--max)) / 2 + 10px),
+        max(0px, calc((100dvh - var(--scene-top) - 36px) * var(--scene-ratio))));
+      aspect-ratio: var(--scene-ratio);
+      content: '';
+      background-repeat: no-repeat;
+      background-size: contain;
+      mask-image: linear-gradient(to bottom, transparent, #000 15% 74%, #0008 89%, transparent),
+        linear-gradient(to right, transparent, #000 18% 82%, transparent);
+      mask-composite: intersect;
+      pointer-events: none;
+    }
+    :global(html[data-theme='winter']) .page::before {
+      --scene-top: clamp(72px, 5cqw, 110px);
+      --scene-ratio: calc(114 / 501);
+      inset-inline-start: 20px;
+      transform: translateX(-100%);
+      background-image: url('/winter/lantern.webp');
+    }
+    :global(html[data-theme='winter']) .page::after {
+      --scene-top: clamp(150px, 8.7cqw, 210px);
+      --scene-ratio: calc(112 / 397);
+      inset-inline-end: 20px;
+      transform: translateX(100%);
+      background-image: url('/winter/fir.webp');
+    }
   }
   .cont {
     position: relative;
@@ -602,6 +708,13 @@
     height: 3px;
     border-radius: 3px 3px 0 0;
     background: var(--green);
+  }
+  :global(html[data-theme='winter']) .day.sel {
+    background: color-mix(in srgb, var(--accent) 18%, var(--panel-3));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, var(--panel-3));
+  }
+  :global(html[data-theme='winter']) .day.sel::after {
+    background: var(--accent);
   }
   .day.past:not(.sel) .dn {
     color: var(--muted);

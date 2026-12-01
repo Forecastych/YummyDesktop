@@ -161,7 +161,7 @@
 
 <div class="container page">
   <section class="block">
-    <h1 class="block-title">{title}</h1>
+    <h1 class="block-title winter-title">{title}</h1>
 
     <div class="bar">
       <button class="btn" class:accent={open} onclick={() => (open = !open)}>
@@ -176,12 +176,14 @@
           </button>
         {/each}
       </div>
-      <select class="select sort" value={filter.sort} onchange={(e) => update({ sort: e.currentTarget.value })}>
-        {#each SORTS as s (s.id)}<option value={s.id}>{s.title}</option>{/each}
-      </select>
-      {#if activeCount || filter.q}
-        <button class="btn ghost" onclick={() => go('/catalog', true)} title="Сбросить"><RotateCcw size={15} /> Сбросить</button>
-      {/if}
+      <div class="sort-actions">
+        <select class="select sort" aria-label="Сортировка" value={filter.sort} onchange={(e) => update({ sort: e.currentTarget.value })}>
+          {#each SORTS as s (s.id)}<option value={s.id}>{s.title}</option>{/each}
+        </select>
+        {#if activeCount || filter.q}
+          <button class="btn ghost" onclick={() => go('/catalog', true)} title="Сбросить"><RotateCcw size={15} /> Сбросить</button>
+        {/if}
+      </div>
     </div>
 
     {#if open}
@@ -281,7 +283,7 @@
     padding: 0 5px;
     border-radius: 9px;
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
     font-size: 11px;
     line-height: 18px;
   }
@@ -291,9 +293,16 @@
     flex-wrap: wrap;
     gap: 5px;
   }
+  .sort-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-inline-start: auto;
+  }
   .sort {
-    margin-left: auto;
     width: auto;
+    max-width: 100%;
   }
   .chip {
     height: 26px;
@@ -303,6 +312,12 @@
     text-transform: none;
     cursor: pointer;
   }
+  .statuses .chip {
+    height: 36px;
+    padding-inline: 12px;
+    background: var(--panel-2);
+    border-color: var(--line);
+  }
   .chip:hover {
     border-color: var(--line-2);
   }
@@ -310,6 +325,11 @@
     background: var(--green);
     border-color: var(--green);
     color: #fff;
+  }
+  :global(html[data-theme='winter']) .chip.on {
+    background: var(--winter-selection);
+    border-color: var(--winter-selection-border);
+    color: var(--accent);
   }
   .chip.off {
     background: var(--accent-soft);

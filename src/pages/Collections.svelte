@@ -73,7 +73,7 @@
 
 <div class="container page">
   <section class="block">
-    <h1 class="block-title">Коллекции</h1>
+    <h1 class="block-title winter-title winter-gift">Коллекции</h1>
     <div class="bar">
       <div class="tabs">
         {#each TABS as t (t.id)}

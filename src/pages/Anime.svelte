@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { Bell, BellOff, BellRing, Check, Clapperboard, Eye, Heart, Star } from '@lucide/svelte'
+  import { Bell, BellRing, Check, ChevronDown, Clapperboard, Eye, Heart, Play, Star } from '@lucide/svelte'
   import { clearCache, peek } from '../lib/api/client'
   import { Api } from '../lib/api/endpoints'
   import {
@@ -335,39 +335,50 @@
 
 {#if a}
   <div class="container page">
-    <section class="block">
+    <section class="block overview">
       <h1 class="block-title">{a.title}</h1>
       <div class="info">
         <div class="side">
           <Poster poster={a.poster} alt={a.title} sizes="250px" eager />
-          <a class="btn primary wide" href="#watch" onclick={(e) => (e.preventDefault(), document.getElementById('watch')?.scrollIntoView({ behavior: 'smooth' }))}>
-            Смотреть
-          </a>
-          {#if a.anime_status?.alias !== 'released'}
-            <button class="btn wide" class:accent={followed} onclick={() => toggleFollow(a)}>
-              {#if followed}<BellOff size={15} /> Отписаться{:else}<Bell size={15} /> Следить за сериями{/if}
-            </button>
+          {#if groups.size || trailerItems.length}
+            <div class="play-actions">
+              {#if groups.size}
+                <a class="btn primary play" href="#watch" onclick={(e) => (e.preventDefault(), document.getElementById('watch')?.scrollIntoView({ behavior: settings.reduceMotion ? 'instant' : 'smooth' }))}>
+                  <Play size={15} fill="currentColor" /> Смотреть
+                </a>
+              {/if}
+              {#if trailerItems.length}
+                <button class="btn" onclick={() => (showTrailer = true)}><Clapperboard size={15} /> Трейлер</button>
+              {/if}
+            </div>
           {/if}
-          {#if trailerItems.length}
-            <button class="btn wide" onclick={() => (showTrailer = true)}><Clapperboard size={15} /> Трейлер</button>
+          {#if a.anime_status?.alias !== 'released'}
+            <button class="btn" aria-pressed={followed} title={followed ? 'Отписаться от серий' : undefined} onclick={() => toggleFollow(a)}>
+              {#if followed}<BellRing size={15} />{:else}<Bell size={15} />{/if}
+              Следить за сериями
+            </button>
           {/if}
           {#if auth.profile}
-            <select
-              class="select wide"
-              value={list ?? ''}
-              onchange={(e) => {
-                const v = e.currentTarget.value
-                setList(v === '' ? null : (Number(v) as ListId))
-              }}
-            >
-              <option value="">Добавить в список</option>
-              {#each LISTS as l (l.id)}<option value={l.id}>{l.title}</option>{/each}
-            </select>
-            <button class="btn wide" class:accent={fav} onclick={toggleFav}>
-              <Heart size={15} fill={fav ? 'currentColor' : 'none'} />
-              {fav ? 'В избранном' : 'В избранное'}
-            </button>
-            <AddToCollection anime={a} />
+            <div class="library">
+              <select
+                class="select"
+                aria-label="Список просмотра"
+                value={list ?? ''}
+                onchange={(e) => {
+                  const v = e.currentTarget.value
+                  setList(v === '' ? null : (Number(v) as ListId))
+                }}
+              >
+                <option value="">Добавить в список</option>
+                {#each LISTS as l (l.id)}<option value={l.id}>{l.title}</option>{/each}
+              </select>
+              <div class="library-actions">
+                <button class="btn" aria-pressed={fav} title={fav ? 'Убрать из избранного' : 'Добавить в избранное'} onclick={toggleFav}>
+                  <Heart size={14} fill={fav ? 'currentColor' : 'none'} /> Избранное
+                </button>
+                <AddToCollection anime={a} />
+              </div>
+            </div>
           {/if}
           {#if actionError}<p class="err">{actionError}</p>{/if}
         </div>
@@ -459,36 +470,41 @@
       {#if groups.size}
         <div class="watch">
           <div class="selectors">
-            <label>
-              <span>Озвучка</span>
-              <select class="select" value={dubbing} onchange={(e) => chooseDubbing(e.currentTarget.value)}>
-                {#each dubs as d (d)}<option value={d}>{dubLabel(d)}</option>{/each}
-              </select>
-            </label>
-            <label>
-              <span>Плеер</span>
-              <select class="select" value={player} onchange={(e) => choosePlayer(e.currentTarget.value)}>
-                {#each [...(groups.get(dubbing)?.keys() ?? [])] as p (p)}<option value={p}>{p}</option>{/each}
-              </select>
-            </label>
-            {#if current && auth.profile && a.anime_status?.alias !== 'released'}
-              <button
-                class="btn small"
-                class:accent={dubSubbed}
-                title="Сайт пришлёт уведомление, когда в этой озвучке выйдет новая серия"
-                onclick={toggleDubSubscription}
-              >
-                {#if dubSubbed}<BellRing size={14} /> Слежу за озвучкой{:else}<Bell size={14} /> Следить за озвучкой{/if}
-              </button>
-              {#if dubSubError}<span class="err">{dubSubError}</span>{/if}
-            {/if}
+            <div class="playback-fields">
+              <label>
+                <span>Озвучка</span>
+                <select class="select" value={dubbing} onchange={(e) => chooseDubbing(e.currentTarget.value)}>
+                  {#each dubs as d (d)}<option value={d}>{dubLabel(d)}</option>{/each}
+                </select>
+              </label>
+              <label>
+                <span>Плеер</span>
+                <select class="select" value={player} onchange={(e) => choosePlayer(e.currentTarget.value)}>
+                  {#each [...(groups.get(dubbing)?.keys() ?? [])] as p (p)}<option value={p}>{p}</option>{/each}
+                </select>
+              </label>
+            </div>
             {#if current}
-              <button class="btn small mark" class:primary={isDone(current.number)} onclick={toggleDone}>
-                <Check size={14} />
-                {isDone(current.number) ? 'Просмотрено' : 'Отметить просмотренной'}
-              </button>
+              {@const done = isDone(current.number)}
+              <div class="episode-actions">
+                {#if auth.profile && a.anime_status?.alias !== 'released'}
+                  <button
+                    class="btn"
+                    aria-pressed={dubSubbed}
+                    title={dubSubbed ? 'Отписаться от этой озвучки' : 'Сайт пришлёт уведомление, когда в этой озвучке выйдет новая серия'}
+                    onclick={toggleDubSubscription}
+                  >
+                    {#if dubSubbed}<BellRing size={15} />{:else}<Bell size={15} />{/if}
+                    Следить за озвучкой
+                  </button>
+                {/if}
+                <button class="btn mark" aria-pressed={done} title={done ? 'Убрать отметку о просмотре' : 'Отметить серию просмотренной'} onclick={toggleDone}>
+                  <Check size={15} /> Просмотрено
+                </button>
+              </div>
             {/if}
           </div>
+          {#if dubSubError}<p class="err playback-error" role="status">{dubSubError}</p>{/if}
 
           {#if eps.length > 1}
             <div class="episodes">
@@ -519,19 +535,21 @@
     </section>
 
     {#if a.viewing_order && a.viewing_order.length > 1}
-      <section class="block">
-        <h2 class="block-title">Порядок просмотра</h2>
+      <details class="block viewing-order" open>
+        <summary class="block-title">
+          Порядок просмотра <ChevronDown size={18} class="order-chevron" aria-hidden="true" />
+        </summary>
         <ol class="order">
           {#each a.viewing_order as o (o.anime_id)}
             <li class:current={o.anime_id === a.anime_id}>
-              <a href="#/anime/{o.anime_url}" use:prefetchAnime={o.anime_url}>
+              <a href="#/anime/{o.anime_url}" aria-current={o.anime_id === a.anime_id ? 'page' : undefined} use:prefetchAnime={o.anime_url}>
                 <span class="o-title">{o.title}</span>
                 <span class="muted">{[o.type?.shortname, o.year, o.data?.text].filter(Boolean).join(' · ')}</span>
               </a>
             </li>
           {/each}
         </ol>
-      </section>
+      </details>
     {/if}
 
     {#if rateStats.data && (rateStats.data.total || rateStats.data.lists.some((l) => l.count))}
@@ -701,6 +719,12 @@
   h1.block-title {
     font-size: 16px;
   }
+  .overview {
+    overflow: visible;
+  }
+  .overview h1 {
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
   .info {
     display: grid;
     grid-template-columns: 250px minmax(0, 1fr);
@@ -710,10 +734,54 @@
   .side {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
   .side :global(.poster) {
     border-radius: var(--radius-img);
+    margin-bottom: 4px;
+  }
+  .play-actions,
+  .library-actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .side :global(.btn) {
+    gap: 4px;
+    padding-inline: 4px;
+    font-size: 12px;
+    text-transform: none;
+  }
+  .side :global(.btn svg) {
+    flex: none;
+  }
+  .side :global(.btn[aria-pressed='true']),
+  .side :global(.btn[aria-expanded='true']) {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .side .play {
+    color: #0B2616;
+  }
+  .library {
+    display: grid;
+    gap: 6px;
+  }
+  .play-actions + .library,
+  .side > button + .library {
+    margin-top: 3px;
+    padding-top: 9px;
+    border-top: 1px solid var(--line);
+  }
+  .library .select {
+    width: 100%;
+    height: 36px;
+    font-size: 12px;
+  }
+  .library-actions :global(.btn) {
+    width: 100%;
   }
   .colls {
     display: grid;
@@ -731,10 +799,6 @@
     display: flex;
     justify-content: center;
     padding: 0 12px 12px;
-  }
-  .wide {
-    width: 100%;
-    justify-content: center;
   }
   .err {
     margin: 0;
@@ -833,22 +897,52 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: 10px;
+    gap: 8px 12px;
     margin-bottom: 10px;
   }
-  .selectors label {
+  .playback-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 200px));
+    flex: 1 1 285px;
+    min-width: 0;
+    gap: 8px;
+  }
+  .playback-fields label {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    min-width: 200px;
+    gap: 4px;
+    min-width: 0;
   }
-  .selectors label span {
+  .playback-fields label span {
     font-size: 11px;
     text-transform: uppercase;
     color: var(--muted);
   }
-  .mark {
-    margin-left: auto;
+  .episode-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-inline-start: auto;
+  }
+  .episode-actions .btn {
+    padding-inline: 12px;
+    font-size: 12px;
+    text-transform: none;
+  }
+  .episode-actions .btn[aria-pressed='true'] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .episode-actions .mark[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--green) 14%, transparent);
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .playback-error {
+    margin-bottom: 10px;
+    text-align: end;
   }
   .episodes {
     display: flex;
@@ -903,6 +997,34 @@
     justify-content: center;
     padding: 0 14px 14px;
   }
+  #watch {
+    scroll-margin-top: calc(var(--header-h) + 10px);
+  }
+  .viewing-order summary {
+    padding-inline: 36px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .viewing-order summary::-webkit-details-marker {
+    display: none;
+  }
+  .viewing-order:not([open]) summary {
+    border-bottom: 0;
+  }
+  .viewing-order summary:hover {
+    background: var(--panel-2);
+  }
+  .viewing-order summary:focus-visible {
+    outline-offset: -3px;
+  }
+  .viewing-order :global(.order-chevron) {
+    position: absolute;
+    inset-inline-end: 14px;
+    color: var(--muted);
+  }
+  .viewing-order[open] :global(.order-chevron) {
+    transform: rotate(180deg);
+  }
   .order {
     margin: 0;
     padding: 8px 14px 8px 40px;
@@ -912,7 +1034,8 @@
   }
   .order a {
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 2px 10px;
     align-items: baseline;
   }
   .order a:hover .o-title {
@@ -928,6 +1051,11 @@
   @media (max-width: 900px) {
     .info {
       grid-template-columns: 180px minmax(0, 1fr);
+    }
+    .library-actions :global(.btn) {
+      flex-direction: column;
+      gap: 1px;
+      height: 42px;
     }
   }
 </style>

@@ -69,7 +69,7 @@
 
 <div class="container page">
   <section class="block">
-    <h1 class="block-title">Новости и статьи</h1>
+    <h1 class="block-title winter-title winter-snowflake">Новости и статьи</h1>
     <div class="tabs">
       {#each CATS as c (c.id)}
         <button class="btn small" class:accent={category === c.id} onclick={() => go(c.id ? `/posts?category=${c.id}` : '/posts', true)}>

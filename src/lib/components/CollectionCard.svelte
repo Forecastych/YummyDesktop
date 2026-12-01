@@ -50,7 +50,7 @@
   .stack {
     position: relative;
     height: 170px;
-    background: #1c1c1c;
+    background: color-mix(in srgb, var(--bg) 82%, #000);
     overflow: hidden;
   }
   .stack img {

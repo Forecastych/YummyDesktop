@@ -170,7 +170,11 @@
   {@const roles = roleTitles(u.roles)}
   <div class="container page">
     <section class="block">
-      <div class="head" style:background-image={u.banner?.full ? `url(${img(u.banner.full)})` : undefined}>
+      <div
+        class="head"
+        class:default-banner={!u.banner?.full}
+        style:background-image={u.banner?.full ? `url(${img(u.banner.full)})` : undefined}
+      >
         <img class="ava" src={img(u.avatars?.big)} alt="" width="110" height="110" />
         <div class="who">
           <h1>{u.nickname}</h1>
@@ -409,6 +413,29 @@
     background: var(--panel-2) center / cover no-repeat;
     box-shadow: inset 0 0 0 2000px rgba(0, 0, 0, 0.5);
   }
+  :global(html[data-theme='winter']) .default-banner {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--panel-3);
+    box-shadow: none;
+  }
+  @media (min-width: 760px) {
+    :global(html[data-theme='winter']) .default-banner::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: auto 0 0 auto;
+      width: min(39%, 31rem);
+      aspect-ratio: 426 / 51;
+      background: url('/winter/skyline.webp') bottom right / contain no-repeat;
+      mix-blend-mode: lighten;
+      mask-image: linear-gradient(to right, transparent, #000 18% 84%, transparent),
+        linear-gradient(to bottom, transparent 12%, #000 50% 86%, transparent);
+      mask-composite: intersect;
+      opacity: 0.75;
+      pointer-events: none;
+    }
+  }
   .ava {
     flex: none;
     width: 110px;
@@ -425,6 +452,7 @@
   h1 {
     margin: 0;
     font-size: 24px;
+    overflow-wrap: anywhere;
   }
   .chips {
     display: flex;
@@ -541,13 +569,13 @@
     background: var(--panel-3);
   }
   .l1 {
-    background: rgba(255, 102, 102, 0.3);
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
   }
   .l2 {
-    background: rgba(255, 102, 102, 0.55);
+    background: color-mix(in srgb, var(--accent) 55%, transparent);
   }
   .l3 {
-    background: rgba(255, 102, 102, 0.8);
+    background: color-mix(in srgb, var(--accent) 80%, transparent);
   }
   .l4 {
     background: var(--accent);

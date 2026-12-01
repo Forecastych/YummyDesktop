@@ -267,14 +267,14 @@
 {/snippet}
 
 <section class="block" bind:this={root}>
-  <h2 class="block-title">
-    Комментарии{#if total}<span class="count">{total}</span>{/if}
-    <span class="tabs">
+  <header class="block-title comments-header">
+    <h2>Комментарии{#if total}<span class="count">{total}</span>{/if}</h2>
+    <div class="tabs" role="group" aria-label="Сортировка комментариев">
       {#each SORTS as s (s.id)}
-        <button class:active={sort === s.id} onclick={() => setSort(s.id)}>{s.title}</button>
+        <button aria-pressed={sort === s.id} onclick={() => setSort(s.id)}>{s.title}</button>
       {/each}
-    </span>
-  </h2>
+    </div>
+  </header>
 
   <div class="inner">
     {#if auth.profile}
@@ -321,16 +321,25 @@
   .inner {
     padding: 12px 14px;
   }
+  .comments-header {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+  .comments-header h2 {
+    margin: 0;
+    font: inherit;
+  }
   .count {
     margin-left: 8px;
     color: var(--muted);
     font-weight: 400;
   }
   .tabs {
-    position: absolute;
-    right: 14px;
     display: flex;
+    flex-wrap: wrap;
     gap: 2px;
+    margin-inline-start: auto;
     text-transform: none;
   }
   .tabs button {
@@ -339,8 +348,8 @@
     color: var(--muted);
     border-radius: var(--radius-sm);
   }
-  .tabs button.active {
-    color: #fff;
+  .tabs button[aria-pressed='true'] {
+    color: var(--text);
     background: var(--panel-2);
   }
   .write {

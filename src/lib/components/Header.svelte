@@ -1,12 +1,14 @@
 <script lang="ts">
-  import { Bell, ChevronDown, History, LogIn, MessageCircle, Settings } from '@lucide/svelte'
+  import { Bell, ChevronDown, Flame, History, LogIn, MessageCircle, Settings } from '@lucide/svelte'
   import { img } from '../api/client'
   import { route } from '../router.svelte'
   import { auth } from '../stores/auth.svelte'
   import { followsCount } from '../stores/follows.svelte'
   import { chat } from '../stores/messages.svelte'
   import { notifs } from '../stores/notifications.svelte'
+  import { settings } from '../stores/settings.svelte'
   import { isTauri } from '../native'
+  import { localDay, winterWish } from '../winterWish.svelte'
   import SearchBox from './SearchBox.svelte'
   import WindowControls from './WindowControls.svelte'
 
@@ -63,7 +65,8 @@
 <header class:framed={isTauri} data-tauri-drag-region="deep">
   <div class="inner container">
     <a class="logo" href="#/" aria-label="На главную">
-      <img class="mark" src="/favicon.png" alt="" draggable="false" /><span class="name">YummyAnime <b>Desktop</b></span>
+      <span class="mark-wrap"><img class="mark" src="/favicon.png" alt="" draggable="false" /></span>
+      <span class="name">YummyAnime <b>Desktop</b></span>
     </a>
 
     <nav class="full">
@@ -131,6 +134,9 @@
       {#if auth.profile}
         <a class="avatar" href="#/profile" title={auth.profile.nickname}>
           <img src={img(auth.profile.avatars?.small)} alt="" width="28" height="28" />
+          {#if settings.winterTheme && winterWish.badgeDay === localDay()}
+            <span class="winter-avatar-badge" title="Зимний огонёк" aria-hidden="true"><Flame size={10} /></span>
+          {/if}
         </a>
       {:else}
         <a class="btn primary small" href="#/login" title="Войти"><LogIn size={14} /> <span class="label">Войти</span></a>
@@ -167,9 +173,37 @@
     gap: 8px;
     flex: none;
   }
+  :global(html[data-theme='winter']) .logo {
+    position: relative;
+    isolation: isolate;
+  }
+  :global(html[data-theme='winter']) .logo::before {
+    position: absolute;
+    z-index: -1;
+    inset: -8px -18px;
+    content: '';
+    background:
+      radial-gradient(ellipse 21% 47% at 22% 50%, #FFAD6254, #F3C77926 48%, transparent 100%),
+      radial-gradient(ellipse 49% 49% at 49% 50%, #F3C77938, #F3C7791C 60%, transparent 100%);
+    pointer-events: none;
+  }
+  .mark-wrap {
+    position: relative;
+  }
   .mark {
     width: 28px;
     height: 28px;
+  }
+  :global(html[data-theme='winter']) .mark-wrap::after {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: -7px;
+    width: 25px;
+    aspect-ratio: 32 / 19;
+    transform: translateX(-44%) rotate(-12deg);
+    content: '';
+    background: url('/winter/santa-hat.svg') no-repeat center / contain;
+    pointer-events: none;
   }
   .name {
     font-size: 15px;
@@ -290,11 +324,14 @@
     padding: 0 3px;
     border-radius: 8px;
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
     font-size: 10px;
     font-weight: 700;
     line-height: 15px;
     text-align: center;
+  }
+  .avatar {
+    position: relative;
   }
   .avatar img {
     width: 28px;
@@ -303,6 +340,19 @@
     border-radius: 50%;
     object-fit: cover;
     background: var(--panel-2);
+  }
+  .winter-avatar-badge {
+    position: absolute;
+    inset-inline-end: -3px;
+    inset-block-end: -3px;
+    display: grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    color: var(--accent);
+    background: var(--panel);
   }
   .tools .btn {
     margin-left: 6px;
